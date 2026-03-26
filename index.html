@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KnowYouRole — Feedback Form</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: #1e2d4a;
+      --cyan: #00C8FF;
+      --purple: #7800FF;
+      --pink: #FF4ECD;
+      --text: #F0F4FF;
+      --text-muted: #8b9dc3;
+      --radius: 14px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    /* ── Glow Orbs ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(120,0,255,0.18) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -100px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,200,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .form-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header Card ── */
+    .form-header {
+      background: linear-gradient(135deg, #0f1629 0%, #1a1040 100%);
+      border: 1px solid rgba(120,0,255,0.3);
+      border-radius: var(--radius);
+      padding: 40px 40px 36px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .form-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+    }
+    .form-header::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0,200,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .kyr-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .kyr-logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+    }
+    .kyr-logo-text {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    .form-title {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 60%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .form-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 520px;
+    }
+    .form-subtitle strong {
+      color: var(--cyan);
+    }
+
+    .required-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+    .required-note span { color: #ff4b4b; }
+
+    /* ── Progress Bar ── */
+    .progress-bar {
+      background: var(--surface2);
+      border-radius: 20px;
+      height: 6px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 22%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      border-radius: 20px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Section Card ── */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .section-label .step-num {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: white;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0;
+    }
+
+    .question-block {
+      padding: 22px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .question-block:last-child { border-bottom: none; }
+
+    .question-label {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .question-label .required-star { color: #ff4b4b; margin-left: 2px; }
+
+    /* ── Emoji Reaction Picker ── */
+    .emoji-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .emoji-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 18px;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 80px;
+      user-select: none;
+    }
+    .emoji-option:hover {
+      border-color: var(--cyan);
+      background: rgba(0,200,255,0.06);
+      transform: translateY(-2px);
+    }
+    .emoji-option.selected {
+      border-color: var(--cyan);
+      background: rgba(0,200,255,0.12);
+      box-shadow: 0 0 16px rgba(0,200,255,0.15);
+    }
+    .emoji-option .emoji { font-size: 28px; line-height: 1; }
+    .emoji-option .label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+    .emoji-option.selected .label { color: var(--cyan); }
+
+    /* ── Text Input ── */
+    .text-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+      min-height: 80px;
+    }
+    .text-input:focus { border-color: var(--cyan); }
+    .text-input::placeholder { color: var(--text-muted); }
+
+    /* ── Short Input ── */
+    .short-input {
+      min-height: auto;
+      resize: none;
+    }
+
+    /* ── Star Rating ── */
+    .star-grid {
+      display: flex;
+      gap: 6px;
+    }
+    .star {
+      font-size: 32px;
+      cursor: pointer;
+      color: var(--border);
+      transition: all 0.15s;
+      line-height: 1;
+    }
+    .star:hover, .star.active { color: #FFD700; }
+    .star:hover { transform: scale(1.15); }
+
+    /* ── Likert Scale ── */
+    .likert {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .likert-option {
+      flex: 1;
+      min-width: 80px;
+      padding: 10px 6px;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .likert-option:hover {
+      border-color: var(--cyan);
+      background: rgba(0,200,255,0.06);
+    }
+    .likert-option.selected {
+      border-color: var(--cyan);
+      background: rgba(0,200,255,0.12);
+    }
+    .likert-option .likert-num {
+      font-size: 18px;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .likert-option .likert-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .likert-option.selected .likert-num { color: var(--cyan); }
+    .likert-option.selected .likert-label { color: var(--cyan); }
+
+    /* ── Slider ── */
+    .slider-wrap { padding: 8px 0; }
+    .slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--cyan) 50%, var(--border) 50%);
+      outline: none;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0,200,255,0.5);
+    }
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ── Dropdown ── */
+    .select-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b9dc3' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    .select-input:focus { border-color: var(--cyan); }
+
+    /* ── Yes/No ── */
+    .yn-grid {
+      display: flex;
+      gap: 10px;
+    }
+    .yn-option {
+      flex: 1;
+      padding: 12px;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .yn-option:hover {
+      border-color: var(--cyan);
+      background: rgba(0,200,255,0.06);
+    }
+    .yn-option.selected {
+      border-color: var(--cyan);
+      background: rgba(0,200,255,0.12);
+      color: var(--cyan);
+    }
+
+    /* ── Feature Cards Grid ── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .feature-card {
+      padding: 14px;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .feature-card:hover { border-color: var(--cyan); }
+    .feature-card.selected { border-color: var(--cyan); background: rgba(0,200,255,0.08); }
+    .feature-card .feature-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .feature-card .feature-desc { font-size: 11px; color: var(--text-muted); }
+    .feature-card .thumbs {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .thumbs button {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .thumbs button:hover { border-color: var(--cyan); }
+    .thumbs button.positive:hover { background: rgba(0,200,255,0.1); }
+    .thumbs button.negative:hover { background: rgba(255,75,75,0.1); }
+    .thumbs button.positive.active { background: rgba(0,200,255,0.2); border-color: var(--cyan); color: var(--cyan); }
+    .thumbs button.negative.active { background: rgba(255,75,75,0.2); border-color: #ff4b4b; color: #ff4b4b; }
+
+    /* ── Submit Button ── */
+    .submit-section {
+      background: linear-gradient(135deg, #0f1629 0%, #1a1040 100%);
+      border: 1px solid rgba(120,0,255,0.3);
+      border-radius: var(--radius);
+      padding: 32px 40px;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 48px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 24px rgba(0,200,255,0.25);
+    }
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,200,255,0.4);
+    }
+    .submit-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .submit-note a { color: var(--cyan); text-decoration: none; }
+
+    /* ── Footer ── */
+    .form-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .form-footer a { color: var(--text-muted); text-decoration: underline; }
+
+    /* ── Mobile ── */
+    @media (max-width: 600px) {
+      .form-title { font-size: 22px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .question-block { padding: 18px 16px; }
+      .form-header { padding: 28px 20px; }
+      .submit-section { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="form-wrapper">
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="form-header">
+    <div class="kyr-logo">
+      <div class="kyr-logo-icon">K</div>
+      <span class="kyr-logo-text">KNOWYOUROLE</span>
+    </div>
+    <h1 class="form-title">Tell us what you really think.</h1>
+    <p class="form-subtitle">
+      You just finished the <strong>KnowYouRole personality quiz</strong> — we want to hear
+      what landed, what missed, and everything in between. This takes <strong>under 3 minutes</strong>.
+    </p>
+    <div class="required-note">
+      <span>*</span> Required questions
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill"></div>
+  </div>
+
+  <!-- ═══ SECTION 1: GUT CHECK ═══ -->
+  <div class="section">
+    <div class="section-label">
+      <span class="step-num">01</span>
+      First Impressions
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        What was your <strong>first reaction</strong> when you saw your personality results?<span class="required-star">*</span>
+      </div>
+      <div class="emoji-grid">
+        <div class="emoji-option" onclick="this.classList.toggle('selected')">
+          <span class="emoji">💡</span>
+          <span class="label">Loved it</span>
+        </div>
+        <div class="emoji-option" onclick="this.classList.toggle('selected')">
+          <span class="emoji">🤔</span>
+          <span class="label">Interesting</span>
+        </div>
+        <div class="emoji-option" onclick="this.classList.toggle('selected')">
+          <span class="emoji">😐</span>
+          <span class="label">Neutral</span>
+        </div>
+        <div class="emoji-option" onclick="this.classList.toggle('selected')">
+          <span class="emoji">😕</span>
+          <span class="label">Confused</span>
+        </div>
+        <div class="emoji-option" onclick="this.classList.toggle('selected')">
+          <span class="emoji">❌</span>
+          <span class="label">Off target</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        In one sentence — what went through your head when you got your results?<span class="required-star">*</span>
+      </div>
+      <textarea class="text-input" placeholder="e.g. 'I didn't expect CONSCIOUSNESS to be my highest trait but... honestly accurate.'"></textarea>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 2: FEATURE SCORECARD ═══ -->
+  <div class="section">
+    <div class="section-label">
+      <span class="step-num">02</span>
+      Feature Breakdown
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        Rate each part of the experience:<span class="required-star">*</span>
+      </div>
+
+      <!-- Personality Type Display -->
+      <div style="margin-bottom: 18px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">🧬 Your Blended Personality Profile</div>
+        <div class="star-grid">
+          <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span>
+        </div>
+      </div>
+
+      <!-- Career Matches -->
+      <div style="margin-bottom: 18px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">💼 Career Matches from 150+ Roles</div>
+        <div class="star-grid">
+          <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span>
+        </div>
+      </div>
+
+      <!-- Mood Lab -->
+      <div style="margin-bottom: 18px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">🧪 Mood Alchemy / Mood Lab</div>
+        <div class="star-grid">
+          <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+      </div>
+
+      <!-- Visual Design -->
+      <div style="margin-bottom: 18px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">✨ Visual Design & Layout</div>
+        <div class="star-grid">
+          <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span>
+        </div>
+      </div>
+
+      <!-- Share Card -->
+      <div style="margin-bottom: 4px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">📤 Share Card / Shareable Results</div>
+        <div class="star-grid">
+          <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">Which feature felt <strong>most valuable</strong> to you?</div>
+      <select class="select-input">
+        <option value="">Pick one...</option>
+        <option>My Blended Personality Profile</option>
+        <option>Career Matches from 150+ Roles</option>
+        <option>Mood Alchemy Lab</option>
+        <option>Visual Design & Layout</option>
+        <option>Shareable Results Card</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 3: ACCURACY ═══ -->
+  <div class="section">
+    <div class="section-label">
+      <span class="step-num">03</span>
+      Did It Get You Right?
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        How accurate did your results feel?<span class="required-star">*</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" class="slider" min="0" max="10" value="7">
+        <div class="slider-labels">
+          <span>Completely off</span>
+          <span>Scored: 7/10</span>
+          <span>Spot on</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        What surprised you most — either a trait or a career match that felt unexpected?
+      </div>
+      <textarea class="text-input" placeholder="e.g. 'I never thought I'd get Architect (INTJ) but the description of high openness + low extraversion was uncomfortably accurate...'"></textarea>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 4: BEHAVIORAL ═══ -->
+  <div class="section">
+    <div class="section-label">
+      <span class="step-num">04</span>
+      What Would You Do?
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        Would you <strong>retake the quiz</strong> later to compare results?<span class="required-star">*</span>
+      </div>
+      <div class="yn-grid">
+        <div class="yn-option selected" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">Yes</div>
+        <div class="yn-option" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">No</div>
+        <div class="yn-option" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">Maybe</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        Have you <strong>shared your results</strong> with someone yet?<span class="required-star">*</span>
+      </div>
+      <div class="yn-grid">
+        <div class="yn-option" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">Yes, already!</div>
+        <div class="yn-option selected" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">Plan to</div>
+        <div class="yn-option" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">Not really</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        How likely are you to <strong>recommend KnowYouRole</strong> to a friend?<span class="required-star">*</span>
+      </div>
+      <div class="likert">
+        <div class="likert-option"><span class="likert-num">0</span><span class="likert-label">Not at all</span></div>
+        <div class="likert-option"><span class="likert-num">1</span><span class="likert-label">No way</span></div>
+        <div class="likert-option"><span class="likert-num">2</span><span class="likert-label">Meh</span></div>
+        <div class="likert-option"><span class="likert-num">3</span><span class="likert-label">Maybe</span></div>
+        <div class="likert-option"><span class="likert-num">4</span><span class="likert-label">Probably</span></div>
+        <div class="likert-option selected"><span class="likert-num">5</span><span class="likert-label">Very likely</span></div>
+        <div class="likert-option"><span class="likert-num">6</span><span class="likert-label">Super likely</span></div>
+        <div class="likert-option"><span class="likert-num">7</span><span class="likert-label">Absolutely</span></div>
+        <div class="likert-option"><span class="likert-num">8</span><span class="likert-label">9</span><span class="likert-label">Definitely</span></div>
+        <div class="likert-option"><span class="likert-num">10</span><span class="likert-label">In my will</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 5: COLLEGE LENS ═══ -->
+  <div class="section">
+    <div class="section-label">
+      <span class="step-num">05</span>
+      College Student Lens
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        As a college student — did the <strong>career suggestions</strong> feel relevant to your situation?<span class="required-star">*</span>
+      </div>
+      <div class="likert" style="gap:8px;">
+        <div class="likert-option"><span class="likert-num">1</span><span class="likert-label">Not relevant</span></div>
+        <div class="likert-option"><span class="likert-num">2</span><span class="likert-label">A little</span></div>
+        <div class="likert-option selected"><span class="likert-num">3</span><span class="likert-label">Somewhat</span></div>
+        <div class="likert-option"><span class="likert-num">4</span><span class="likert-label">Very</span></div>
+        <div class="likert-option"><span class="likert-num">5</span><span class="likert-label">Spot on</span></div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        Did the quiz <strong>feel designed for someone like you</strong>?<span class="required-star">*</span>
+      </div>
+      <div class="yn-grid">
+        <div class="yn-option selected" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">Yes, totally</div>
+        <div class="yn-option" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">A little off</div>
+        <div class="yn-option" onclick="this.closest('.yn-grid').querySelectorAll('.yn-option').forEach(o=>o.classList.remove('selected'));this.classList.add('selected')">Not really</div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        What would make this <strong>MORE useful</strong> for college students?
+      </div>
+      <textarea class="text-input" placeholder="More internship-specific roles? Peer comparisons? Salary data? Class-of-2026 filters? Tell us."></textarea>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 6: BUG REPORT ═══ -->
+  <div class="section">
+    <div class="section-label">
+      <span class="step-num">06</span>
+      Bugs & Issues
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        Did anything feel <strong>broken, confusing, or just wrong</strong>?
+      </div>
+      <textarea class="text-input" style="min-height:60px;" placeholder="Describe the issue — e.g. 'The page froze when I tried to share', 'Question 12 was unclear', 'My results seemed off...'"></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        Optional — attach a screenshot
+      </div>
+      <div style="border: 2px dashed var(--border); border-radius: 10px; padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; cursor: pointer;">
+        📎 Drag & drop or click to upload (PNG, JPG, WEBP)
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 7: FOLLOW UP ═══ -->
+  <div class="section">
+    <div class="section-label">
+      <span class="step-num">07</span>
+      Stay in the Loop
+    </div>
+
+    <div class="question-block">
+      <div class="question-label">
+        Want to <strong>test the next version</strong> before anyone else?
+      </div>
+      <div style="font-size:13px; color: var(--text-muted); margin-bottom: 10px;">
+        Drop your email — we'll only reach out when something big drops.
+      </div>
+      <input type="email" class="text-input short-input" style="min-height:auto;" placeholder="yourname@university.edu">
+    </div>
+
+    <div class="question-block" style="border-bottom:none;">
+      <div class="question-label">Anything else on your mind?</div>
+      <textarea class="text-input" placeholder="Unfiltered thoughts, feature requests, complaints, compliments... we read everything."></textarea>
+    </div>
+  </div>
+
+  <!-- ═══ SUBMIT ═══ -->
+  <div class="submit-section">
+    <button class="submit-btn">
+      Submit Feedback
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <div class="submit-note">
+      Your answers are completely anonymous. We never sell your data.<br>
+      Powered by <a href="#">KnowYouRole</a> · <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+
+  <div class="form-footer">
+    KnowYouRole — Science-backed personality insights for every age.
+  </div>
+
+</div>
+
+<script>
+  // Interactive demo: emoji multi-select
+  document.querySelectorAll('.emoji-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      // Allow multiple selections
+      opt.classList.toggle('selected');
+    });
+  });
+
+  // Stars
+  document.querySelectorAll('.star').forEach(star => {
+    star.addEventListener('click', () => {
+      const grid = star.closest('.star-grid');
+      grid.querySelectorAll('.star').forEach((s, i) => {
+        s.classList.toggle('active', i <= [...grid.querySelectorAll('.star')].indexOf(star));
+      });
+    });
+  });
+
+  // Likert
+  document.querySelectorAll('.likert-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const parent = opt.closest('.likert');
+      parent.querySelectorAll('.likert-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+
+  // Y/N
+  document.querySelectorAll('.yn-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const grid = opt.closest('.yn-grid');
+      grid.querySelectorAll('.yn-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+
+  // Feature thumbs
+  document.querySelectorAll('.thumbs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const parent = btn.closest('.thumbs');
+      parent.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
